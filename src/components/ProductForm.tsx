@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useProducts } from '../context/ProductContext';
 import { Product } from '../types';
+import { RotateCw } from 'lucide-react';
 
 interface ProductFormProps {
   productToEdit?: Product | null;
@@ -9,9 +10,13 @@ interface ProductFormProps {
 
 export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose }) => {
   const { addProduct, updateProduct, categories, addCategory } = useProducts();
+  
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [providerPrice, setProviderPrice] = useState('');
+  const [margin1kg, setMargin1kg] = useState('40');
+  const [margin500g, setMargin500g] = useState('45');
+  const [margin250g, setMargin250g] = useState('50');
   const [price1kg, setPrice1kg] = useState('');
   const [price500g, setPrice500g] = useState('');
   const [price250g, setPrice250g] = useState('');
@@ -24,6 +29,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
       setName(productToEdit.name);
       setDescription(productToEdit.description || '');
       setProviderPrice(productToEdit.providerPrice?.toString() || '');
+      setMargin1kg(productToEdit.margin1kg?.toString() || '40');
+      setMargin500g(productToEdit.margin500g?.toString() || '45');
+      setMargin250g(productToEdit.margin250g?.toString() || '50');
       setPrice1kg(productToEdit.price1kg?.toString() || '');
       setPrice500g(productToEdit.price500g?.toString() || '');
       setPrice250g(productToEdit.price250g?.toString() || '');
@@ -35,19 +43,34 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
 
   const roundTo50 = (num: number) => Math.round(num / 50) * 50;
 
+  const calculatePrices = (baseStr: string, m1: string, m500: string, m250: string) => {
+    const base = parseFloat(baseStr);
+    if (!isNaN(base)) {
+      const p1 = base * (1 + parseFloat(m1) / 100);
+      const p500 = (base / 2) * (1 + parseFloat(m500) / 100);
+      const p250 = (base / 4) * (1 + parseFloat(m250) / 100);
+      
+      setPrice1kg(Math.round(p1).toString());
+      setPrice500g(Math.round(p500).toString());
+      setPrice250g(Math.round(p250).toString());
+    }
+  };
+
   const handleProviderPriceChange = (val: string) => {
     setProviderPrice(val);
-    const base = parseFloat(val);
-    if (!isNaN(base)) {
-      // Logic: 1kg + 40%, 500g (base/2) + 45%, 250g (base/4) + 50%
-      // Automatically rounding to 50 as requested
-      const p1 = roundTo50(base * 1.40);
-      const p500 = roundTo50((base / 2) * 1.45);
-      const p250 = roundTo50((base / 4) * 1.50);
-      
-      setPrice1kg(p1.toString());
-      setPrice500g(p500.toString());
-      setPrice250g(p250.toString());
+    calculatePrices(val, margin1kg, margin500g, margin250g);
+  };
+
+  const handleMarginChange = (weight: '1kg' | '500g' | '250g', val: string) => {
+    if (weight === '1kg') {
+      setMargin1kg(val);
+      calculatePrices(providerPrice, val, margin500g, margin250g);
+    } else if (weight === '500g') {
+      setMargin500g(val);
+      calculatePrices(providerPrice, margin1kg, val, margin250g);
+    } else if (weight === '250g') {
+      setMargin250g(val);
+      calculatePrices(providerPrice, margin1kg, margin500g, val);
     }
   };
 
@@ -72,6 +95,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
       name,
       description,
       providerPrice: providerPrice ? parseFloat(providerPrice) : undefined,
+      margin1kg: margin1kg ? parseFloat(margin1kg) : undefined,
+      margin500g: margin500g ? parseFloat(margin500g) : undefined,
+      margin250g: margin250g ? parseFloat(margin250g) : undefined,
       price1kg: price1kg ? parseFloat(price1kg) : undefined,
       price500g: price500g ? parseFloat(price500g) : undefined,
       price250g: price250g ? parseFloat(price250g) : undefined,
@@ -86,91 +112,186 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
     onClose();
   };
 
+  const rowStyle: React.CSSProperties = { 
+    display: 'flex', 
+    gap: '0.4rem', 
+    alignItems: 'flex-end', 
+    marginBottom: '0.8rem' 
+  };
+  
+  const labelStyle: React.CSSProperties = { 
+    display: 'block', 
+    marginBottom: '0.3rem', 
+    fontSize: '0.75rem', 
+    fontWeight: 'bold', 
+    color: '#555' 
+  };
+
+  const inputStyle: React.CSSProperties = { 
+    width: '100%', 
+    padding: '0.4rem', 
+    border: '1px solid #ccc', 
+    borderRadius: '4px' 
+  };
+
+  const roundBtnStyle: React.CSSProperties = {
+    padding: '0.4rem 0.6rem',
+    background: '#F5EFE6',
+    border: '1px solid #4A3B2A',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: '#4A3B2A'
+  };
+
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', color: '#333' }}>
       <div>
-        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Nombre del Producto</label>
+        <label style={labelStyle}>Nombre del Producto</label>
         <input 
           type="text" 
           value={name} 
           onChange={(e) => setName(e.target.value)} 
           required 
-          style={{ width: '100%', padding: '0.5rem' }}
+          style={inputStyle}
         />
       </div>
 
       <div>
-        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Descripción (Ingredientes/Detalles)</label>
+        <label style={labelStyle}>Descripción (Ingredientes/Detalles)</label>
         <input 
           type="text" 
           value={description} 
           onChange={(e) => setDescription(e.target.value)} 
           placeholder="Ej: Nuez, almendra, maní..."
-          style={{ width: '100%', padding: '0.5rem' }}
+          style={inputStyle}
         />
       </div>
 
-      <div style={{ background: '#f0f7f0', padding: '1rem', borderRadius: '8px', border: '1px solid #2E7D32' }}>
-        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#1B5E20' }}>
+      <div style={{ background: '#f0f7f0', padding: '0.8rem', borderRadius: '8px', border: '1px solid #2E7D32' }}>
+        <label style={{ ...labelStyle, color: '#1B5E20' }}>
           Precio de Proveedor (Costo base)
         </label>
         <input 
           type="number" 
-          step="0.01" 
           value={providerPrice} 
           onChange={(e) => handleProviderPriceChange(e.target.value)} 
-          placeholder="Introduce el costo para calcular automáticamente"
-          style={{ width: '100%', padding: '0.6rem', border: '2px solid #2E7D32', borderRadius: '4px' }}
+          placeholder="Costo base"
+          style={{ ...inputStyle, border: '1px solid #2E7D32' }}
         />
-        <p style={{ fontSize: '0.8rem', color: '#666', marginTop: '0.5rem' }}>
-          * Calcula: 1kg (+40%), 500g (+45%), 250g (+50%)
-        </p>
       </div>
 
-      <div style={{ display: 'flex', gap: '1rem' }}>
-        <div style={{ flex: 1 }}>
-          <label style={{ display: 'block', marginBottom: '0.5rem' }}>Precio 1 Kg</label>
-          <input 
-            type="number" 
-            step="0.01" 
-            value={price1kg} 
-            onChange={(e) => setPrice1kg(e.target.value)} 
-            placeholder="$"
-            style={{ width: '100%', padding: '0.5rem' }}
-          />
+      <div style={{ borderTop: '1px solid #eee', paddingTop: '0.8rem' }}>
+        {/* Fila 1kg */}
+        <div style={rowStyle}>
+          <div style={{ flex: 3 }}>
+            <label style={labelStyle}>Precio 1 Kg</label>
+            <input 
+              type="number" 
+              value={price1kg} 
+              onChange={(e) => setPrice1kg(e.target.value)} 
+              style={inputStyle}
+            />
+          </div>
+          <div style={{ flex: 1.5 }}>
+            <label style={labelStyle}>% Gan.</label>
+            <input 
+              type="number" 
+              value={margin1kg} 
+              onChange={(e) => handleMarginChange('1kg', e.target.value)} 
+              style={inputStyle}
+            />
+          </div>
+          <button 
+            type="button" 
+            onClick={() => {
+              const val = parseFloat(price1kg);
+              if (!isNaN(val)) setPrice1kg(roundTo50(val).toString());
+            }}
+            style={roundBtnStyle}
+            title="Redondear"
+          >
+            <RotateCw size={14} />
+          </button>
         </div>
-        <div style={{ flex: 1 }}>
-          <label style={{ display: 'block', marginBottom: '0.5rem' }}>Precio 500 gr</label>
-          <input 
-            type="number" 
-            step="0.01" 
-            value={price500g} 
-            onChange={(e) => setPrice500g(e.target.value)} 
-            placeholder="$"
-            style={{ width: '100%', padding: '0.5rem' }}
-          />
+
+        {/* Fila 500g */}
+        <div style={rowStyle}>
+          <div style={{ flex: 3 }}>
+            <label style={labelStyle}>Precio 500 gr</label>
+            <input 
+              type="number" 
+              value={price500g} 
+              onChange={(e) => setPrice500g(e.target.value)} 
+              style={inputStyle}
+            />
+          </div>
+          <div style={{ flex: 1.5 }}>
+            <label style={labelStyle}>% Gan.</label>
+            <input 
+              type="number" 
+              value={margin500g} 
+              onChange={(e) => handleMarginChange('500g', e.target.value)} 
+              style={inputStyle}
+            />
+          </div>
+          <button 
+            type="button" 
+            onClick={() => {
+              const val = parseFloat(price500g);
+              if (!isNaN(val)) setPrice500g(roundTo50(val).toString());
+            }}
+            style={roundBtnStyle}
+            title="Redondear"
+          >
+            <RotateCw size={14} />
+          </button>
         </div>
-        <div style={{ flex: 1 }}>
-          <label style={{ display: 'block', marginBottom: '0.5rem' }}>Precio 250 gr</label>
-          <input 
-            type="number" 
-            step="0.01" 
-            value={price250g} 
-            onChange={(e) => setPrice250g(e.target.value)} 
-            placeholder="$"
-            style={{ width: '100%', padding: '0.5rem' }}
-          />
+
+        {/* Fila 250g */}
+        <div style={rowStyle}>
+          <div style={{ flex: 3 }}>
+            <label style={labelStyle}>Precio 250 gr</label>
+            <input 
+              type="number" 
+              value={price250g} 
+              onChange={(e) => setPrice250g(e.target.value)} 
+              style={inputStyle}
+            />
+          </div>
+          <div style={{ flex: 1.5 }}>
+            <label style={labelStyle}>% Gan.</label>
+            <input 
+              type="number" 
+              value={margin250g} 
+              onChange={(e) => handleMarginChange('250g', e.target.value)} 
+              style={inputStyle}
+            />
+          </div>
+          <button 
+            type="button" 
+            onClick={() => {
+              const val = parseFloat(price250g);
+              if (!isNaN(val)) setPrice250g(roundTo50(val).toString());
+            }}
+            style={roundBtnStyle}
+            title="Redondear"
+          >
+            <RotateCw size={14} />
+          </button>
         </div>
       </div>
 
       <div>
-        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Categoría</label>
+        <label style={labelStyle}>Categoría</label>
         {!showNewCategoryInput ? (
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <select 
               value={category} 
               onChange={(e) => setCategory(e.target.value)} 
-              style={{ flex: 1, padding: '0.5rem' }}
+              style={{ ...inputStyle, flex: 1 }}
             >
               {categories.map(c => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -179,7 +300,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
             <button 
               type="button" 
               onClick={() => setShowNewCategoryInput(true)}
-              className="btn btn-secondary"
+              style={{ padding: '0 0.8rem', background: '#eee', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer' }}
             >
               +
             </button>
@@ -191,12 +312,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
               value={newCategory} 
               onChange={(e) => setNewCategory(e.target.value)} 
               placeholder="Nueva Categoría"
-              style={{ flex: 1, padding: '0.5rem' }}
+              style={{ ...inputStyle, flex: 1 }}
             />
             <button 
               type="button" 
               onClick={() => setShowNewCategoryInput(false)}
-              className="btn btn-secondary"
+              style={{ padding: '0 0.8rem', background: '#eee', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer' }}
             >
               X
             </button>
@@ -204,18 +325,19 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
         )}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
         <button 
           type="button" 
           onClick={handleManualRound} 
-          className="btn" 
-          style={{ background: '#F5EFE6', color: '#4A3B2A', border: '1px solid #4A3B2A' }}
+          style={{ padding: '0.5rem 0.8rem', background: '#F5EFE6', color: '#4A3B2A', border: '1px solid #4A3B2A', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
         >
-          Redondear a 00/50
+          <RotateCw size={14} /> Redondear todos (00/50)
         </button>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <button type="button" onClick={onClose} className="btn" style={{ background: '#eee' }}>Cancelar</button>
-          <button type="submit" className="btn btn-primary">{productToEdit ? 'Guardar Cambios' : 'Agregar Producto'}</button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button type="button" onClick={onClose} style={{ padding: '0.5rem 0.8rem', background: '#eee', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' }}>Cancelar</button>
+          <button type="submit" style={{ padding: '0.5rem 0.8rem', background: '#2E7D32', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.8rem' }}>
+            {productToEdit ? 'Guardar' : 'Agregar'}
+          </button>
         </div>
       </div>
     </form>

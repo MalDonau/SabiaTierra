@@ -5,6 +5,9 @@ export interface Product {
   price1kg?: number;
   price500g?: number;
   price250g?: number;
+  margin1kg?: number;
+  margin500g?: number;
+  margin250g?: number;
   category: string;
   description?: string;
 }
