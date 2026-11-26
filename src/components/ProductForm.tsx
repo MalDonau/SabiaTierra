@@ -41,7 +41,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
     }
   }, [productToEdit, categories]);
 
-  const roundTo50 = (num: number) => Math.round(num / 50) * 50;
+  const roundTo100 = (num: number) => Math.round(num / 100) * 100;
 
   const calculatePrices = (baseStr: string, m1: string, m500: string, m250: string) => {
     const base = parseFloat(baseStr);
@@ -75,9 +75,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
   };
 
   const handleManualRound = () => {
-    if (price1kg) setPrice1kg(roundTo50(parseFloat(price1kg)).toString());
-    if (price500g) setPrice500g(roundTo50(parseFloat(price500g)).toString());
-    if (price250g) setPrice250g(roundTo50(parseFloat(price250g)).toString());
+    if (price1kg) setPrice1kg(roundTo100(parseFloat(price1kg)).toString());
+    if (price500g) setPrice500g(roundTo100(parseFloat(price500g)).toString());
+    if (price250g) setPrice250g(roundTo100(parseFloat(price250g)).toString());
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -208,7 +208,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
             type="button" 
             onClick={() => {
               const val = parseFloat(price1kg);
-              if (!isNaN(val)) setPrice1kg(roundTo50(val).toString());
+              if (!isNaN(val)) setPrice1kg(roundTo100(val).toString());
             }}
             style={roundBtnStyle}
             title="Redondear"
@@ -241,7 +241,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
             type="button" 
             onClick={() => {
               const val = parseFloat(price500g);
-              if (!isNaN(val)) setPrice500g(roundTo50(val).toString());
+              if (!isNaN(val)) setPrice500g(roundTo100(val).toString());
             }}
             style={roundBtnStyle}
             title="Redondear"
@@ -274,7 +274,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
             type="button" 
             onClick={() => {
               const val = parseFloat(price250g);
-              if (!isNaN(val)) setPrice250g(roundTo50(val).toString());
+              if (!isNaN(val)) setPrice250g(roundTo100(val).toString());
             }}
             style={roundBtnStyle}
             title="Redondear"
@@ -331,7 +331,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ productToEdit, onClose
           onClick={handleManualRound} 
           style={{ padding: '0.5rem 0.8rem', background: '#F5EFE6', color: '#4A3B2A', border: '1px solid #4A3B2A', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
         >
-          <RotateCw size={14} /> Redondear todos (00/50)
+          <RotateCw size={14} /> Redondear todos (al 100)
         </button>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <button type="button" onClick={onClose} style={{ padding: '0.5rem 0.8rem', background: '#eee', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' }}>Cancelar</button>

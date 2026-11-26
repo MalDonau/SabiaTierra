@@ -166,15 +166,15 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const roundPrices = (categoryId?: string) => {
-    const roundTo50 = (num: number) => Math.round(num / 50) * 50;
+    const roundTo100 = (num: number) => Math.round(num / 100) * 100;
     
     setProducts(prev => prev.map(p => {
       if (categoryId && p.category !== categoryId) return p;
       return {
         ...p,
-        price1kg: p.price1kg ? roundTo50(p.price1kg) : undefined,
-        price500g: p.price500g ? roundTo50(p.price500g) : undefined,
-        price250g: p.price250g ? roundTo50(p.price250g) : undefined
+        price1kg: p.price1kg ? roundTo100(p.price1kg) : undefined,
+        price500g: p.price500g ? roundTo100(p.price500g) : undefined,
+        price250g: p.price250g ? roundTo100(p.price250g) : undefined
       };
     }));
   };

@@ -22,7 +22,7 @@ export const BulkUpdate: React.FC<BulkUpdateProps> = ({ onClose }) => {
   };
 
   const handleRound = () => {
-    if (window.confirm('¿Quieres redondear todos los precios al 50 más cercano?')) {
+    if (window.confirm('¿Quieres redondear todos los precios al 100 más cercano?')) {
       roundPrices(categoryId || undefined);
       onClose();
     }
@@ -67,7 +67,7 @@ export const BulkUpdate: React.FC<BulkUpdateProps> = ({ onClose }) => {
           className="btn" 
           style={{ background: '#F5EFE6', color: '#4A3B2A', border: '1px solid #4A3B2A' }}
         >
-          Redondear al 50
+          Redondear al 100
         </button>
         <div style={{ display: 'flex', gap: '1rem' }}>
           <button type="button" onClick={onClose} className="btn" style={{ background: '#eee' }}>Cancelar</button>
