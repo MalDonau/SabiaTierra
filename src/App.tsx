@@ -14,13 +14,13 @@ function App() {
       <header style={{ 
         background: '#2E7D32', 
         color: 'white', 
-        padding: '1rem 0',
+        padding: '0.4rem 0',
         boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
       }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <img src="./logo.png" alt="Sabia Tierra" style={{ height: '80px', background: 'white', padding: '4px', borderRadius: '4px' }} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+            <img src="./logo.png" alt="Sabia Tierra" style={{ height: '45px', background: 'white', padding: '2px', borderRadius: '4px' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
               <span style={{ fontSize: '0.9rem', opacity: 0.8, background: 'rgba(255,255,255,0.2)', padding: '0.1rem 0.5rem', borderRadius: '4px', width: 'fit-content' }}>
                 Gestor de Precios
               </span>
@@ -63,7 +63,7 @@ function App() {
             </div>
           </div>
           
-          <nav style={{ display: 'flex', gap: '0.5rem' }}>
+          <nav style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
             <button 
               onClick={() => setActiveTab('editor')}
               style={{ 
@@ -75,7 +75,8 @@ function App() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                fontWeight: 500
+                fontWeight: 500,
+                cursor: 'pointer'
               }}
             >
               <LayoutList size={18} /> Editor
@@ -91,7 +92,8 @@ function App() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                fontWeight: 500
+                fontWeight: 500,
+                cursor: 'pointer'
               }}
             >
               <Eye size={18} /> Vista Previa
